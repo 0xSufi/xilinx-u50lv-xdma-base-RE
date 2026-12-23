@@ -51,6 +51,7 @@ dynamic region. Orange: the clean-room static shell.*
 11. [Limits](#limits)
 12. [Troubleshooting](#troubleshooting)
 13. [Lessons from bring-up](#lessons-from-bring-up)
+14. [License](#license)
 
 ## What you get
 
@@ -344,3 +345,12 @@ Three images went onto the card.
 
 Neither problem showed in simulation, which read the registers but did not behave
 like the driver. Both now have a test (`shell/sim/tests.vh`).
+
+## License
+
+The material written for this project is under the [MIT license](LICENSE).
+
+That does not include the parts taken or adapted from AMD's Alveo U50 development
+platform (`shell/iprepo/`, `shell/ulp_bd/`, `shell/hooks/` and a few files listed in
+[`NOTICE`](NOTICE)), nor the build outputs, which contain AMD IP cores. Those remain
+under AMD's terms (`shell/pkg/LICENSE`).

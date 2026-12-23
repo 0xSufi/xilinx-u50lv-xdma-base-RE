@@ -1,0 +1,31 @@
+What the MIT license in LICENSE covers, and what it does not
+============================================================
+
+The MIT license applies to the material written for this project:
+
+  shell/rtl/  shell/sim/  shell/scripts/  shell/ids.env
+  shell/tcl/blp_bd.tcl  shell/tcl/build_static_synth.tcl  shell/tcl/build_dfx.tcl
+  shell/tcl/make_mcs.tcl  shell/xdc/static_pins.xdc  shell/xdc/dynamic_region.xdc
+  trial/  demo/  scripts/  work/  ref/xrt_shell_contract.md
+  the README and STATUS files and the pictures under demo/
+
+It does NOT apply to material taken or adapted from AMD's Alveo U50 development
+platform (package xilinx-u50-gen3x16-xdma-5-202210-1-dev) and board files:
+
+  shell/iprepo/          IP definitions
+  shell/ulp_bd/          block design of the dynamic region
+  shell/hooks/           linker hooks
+  shell/tcl/ulp_preopt.tcl  shell/tcl/ulp_postopt_pins.tcl  shell/xdc/ulp_impl.xdc
+  shell/board/           board definition adapted from the U50 board files
+  shell/ulp_pins_u50_202210.txt   boundary of the U50 dynamic region
+
+That material remains the property of AMD/Xilinx and is subject to AMD's licence
+terms, reproduced in shell/pkg/LICENSE. Those terms allow distribution in binary
+form for programming AMD devices; they do not make the source files above freely
+redistributable.
+
+The same holds for what is built from this tree: checkpoints, bitstreams, the base
+and dev packages and xclbin files contain AMD IP cores (PCIe, DMA, HBM, and others)
+and are subject to AMD's terms, not to the MIT license.
+
+This project is not affiliated with or supported by AMD.
