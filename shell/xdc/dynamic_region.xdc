@@ -1,0 +1,37 @@
+# Dynamic (reconfigurable) region. Same footprint as the AMD U50 gen3x16_xdma_5 platform.
+create_pblock pblock_dynamic_region
+add_cells_to_pblock [get_pblocks pblock_dynamic_region] [get_cells level0_i/ulp]
+resize_pblock [get_pblocks pblock_dynamic_region] -add {CLOCKREGION_X0Y7:CLOCKREGION_X7Y7}
+resize_pblock [get_pblocks pblock_dynamic_region] -add {CLOCKREGION_X0Y5:CLOCKREGION_X5Y6}
+resize_pblock [get_pblocks pblock_dynamic_region] -add {CLOCKREGION_X5Y4:CLOCKREGION_X5Y4}
+resize_pblock [get_pblocks pblock_dynamic_region] -add {CLOCKREGION_X0Y4:CLOCKREGION_X3Y4}
+resize_pblock [get_pblocks pblock_dynamic_region] -add {CLOCKREGION_X0Y2:CLOCKREGION_X5Y3}
+resize_pblock [get_pblocks pblock_dynamic_region] -add {CLOCKREGION_X5Y1:CLOCKREGION_X5Y1}
+resize_pblock [get_pblocks pblock_dynamic_region] -add {CLOCKREGION_X0Y1:CLOCKREGION_X3Y1}
+resize_pblock [get_pblocks pblock_dynamic_region] -add {CLOCKREGION_X0Y0:CLOCKREGION_X6Y0}
+resize_pblock [get_pblocks pblock_dynamic_region] -add {URAM288_X2Y64:URAM288_X2Y79}
+resize_pblock [get_pblocks pblock_dynamic_region] -add {URAM288_X2Y16:URAM288_X2Y31}
+resize_pblock [get_pblocks pblock_dynamic_region] -add {RAMB36_X8Y48:RAMB36_X9Y59}
+resize_pblock [get_pblocks pblock_dynamic_region] -add {RAMB36_X8Y12:RAMB36_X9Y23}
+resize_pblock [get_pblocks pblock_dynamic_region] -add {RAMB36_X12Y0:RAMB36_X13Y5}
+resize_pblock [get_pblocks pblock_dynamic_region] -add {RAMB18_X8Y96:RAMB18_X9Y119}
+resize_pblock [get_pblocks pblock_dynamic_region] -add {RAMB18_X8Y24:RAMB18_X9Y47}
+resize_pblock [get_pblocks pblock_dynamic_region] -add {RAMB18_X12Y0:RAMB18_X13Y11}
+resize_pblock [get_pblocks pblock_dynamic_region] -add {LAGUNA_X16Y120:LAGUNA_X19Y239}
+resize_pblock [get_pblocks pblock_dynamic_region] -add {DSP48E2_X16Y90:DSP48E2_X19Y113}
+resize_pblock [get_pblocks pblock_dynamic_region] -add {DSP48E2_X16Y18:DSP48E2_X19Y41}
+resize_pblock [get_pblocks pblock_dynamic_region] -add {DSP48E2_X30Y0:DSP48E2_X31Y5}
+resize_pblock [get_pblocks pblock_dynamic_region] -add {CONFIG_SITE_X0Y1:CONFIG_SITE_X0Y1}
+resize_pblock [get_pblocks pblock_dynamic_region] -add {BLI_HBM_AXI_INTF_X30Y0:BLI_HBM_AXI_INTF_X31Y0}
+resize_pblock [get_pblocks pblock_dynamic_region] -add {BLI_HBM_APB_INTF_X30Y0:BLI_HBM_APB_INTF_X31Y0}
+resize_pblock [get_pblocks pblock_dynamic_region] -add {SLICE_X220Y331:SLICE_X221Y359}
+resize_pblock [get_pblocks pblock_dynamic_region] -add {SLICE_X176Y325:SLICE_X221Y330}
+resize_pblock [get_pblocks pblock_dynamic_region] -add {SLICE_X220Y300:SLICE_X221Y324}
+resize_pblock [get_pblocks pblock_dynamic_region] -add {SLICE_X140Y240:SLICE_X145Y299}
+resize_pblock [get_pblocks pblock_dynamic_region] -add {SLICE_X125Y240:SLICE_X138Y299}
+resize_pblock [get_pblocks pblock_dynamic_region] -add {SLICE_X117Y240:SLICE_X123Y299}
+resize_pblock [get_pblocks pblock_dynamic_region] -add {SLICE_X117Y60:SLICE_X145Y119}
+resize_pblock [get_pblocks pblock_dynamic_region] -add {SLICE_X206Y0:SLICE_X232Y29}
+set_property CONTAIN_ROUTING 1 [get_pblocks pblock_dynamic_region]
+set_property EXCLUDE_PLACEMENT 1 [get_pblocks pblock_dynamic_region]
+set_property SNAPPING_MODE ON [get_pblocks pblock_dynamic_region]
