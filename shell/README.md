@@ -87,6 +87,10 @@ one the card loads at power-on:
 5. `vadd_test.py <user function> <xclbin> [elements] [runs]` loads a kernel and checks
    its results.
 
+`make_redirect.py` and `redirect_page.py` are for making the trial image the power-on
+default without overwriting AMD's image (see `STATUS.md`); `redirect_page.py` writes
+outside the trial range and must only be used deliberately.
+
 Before step 3 set `kernel.panic_on_oops=0` if the host has it at 1: a driver assertion
 then kills one process instead of the machine. Restore it afterwards.
 

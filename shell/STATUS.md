@@ -89,7 +89,27 @@ Simulation results (read over PCIe by the root-port model):
 
 ## Making it the card's default image
 
-Not done. It means overwriting AMD's base image in flash (0x01002000 onwards). Keep a
-full flash backup and AMD's `xilinx-u50lv-gen3x4-xdma-base` package first; if the new
-image did not come up at power-on, recovery would be the card's factory image
-(if its fallback works) or JTAG.
+Not done; it needs the owner's decision. Two ways:
+
+1. **Redirect page (prepared, tested as far as possible without doing it).** The
+   factory header jumps to flash 0x01002000, a blank 4 KiB page in front of AMD's
+   image (0x01003000). `trial/make_redirect.py` builds a page that is the factory
+   header with the jump address changed to the trial image at 0x04000000;
+   `trial/redirect_page.py ... WRITE` puts it into that one page, `ERASE` removes it.
+   AMD's image stays in flash byte for byte. Checked on the card:
+   * the same page written at 0x06000000 and the FPGA restarted from there: it
+     followed the redirect and came up on the trial image, drivers and kernel test fine;
+   * single-page write and erase through this shell's flash controller leave the
+     neighbouring pages untouched;
+   * `redirect_page.py ... check`: the page is blank and the flash around it equals
+     the backup.
+   Not checked: a real power-on (PCIe link timing after power-up with this image).
+   If the image did not enumerate after power-on, the page could not be removed
+   from the host; recovery would then need the factory image's fallback or JTAG.
+2. **Standard:** overwrite AMD's image at 0x01002000 with this one
+   (`xbmgmt program --base`). Same power-on risk, and AMD's image is gone from the
+   card (it can be restored from the stock package or the flash backup).
+
+The configuration settings in this image's header equal AMD's except the flash read
+clock: 63.8 MHz here, one or two steps faster in AMD's (so loading takes ~1.0 s
+instead of ~0.75 s).
