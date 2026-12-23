@@ -1,0 +1,17 @@
+# build outputs, packages and images (regenerate with the scripts)
+/build*/
+/packages*/
+/packages*.log
+/trial/*.bin
+# downloads, flash backups, reference material from AMD/XRT
+/dl/
+/flashdump/
+/ref/*
+!/ref/xrt_shell_contract.md
+# scratch work: keep only the helper scripts and the test kernel source
+/work/*
+!/work/*.sh
+!/work/pftest/
+/work/pftest/*
+!/work/pftest/src/
+__pycache__/
