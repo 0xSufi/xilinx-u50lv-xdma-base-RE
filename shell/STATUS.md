@@ -25,6 +25,7 @@ into unused flash at 0x04000000 and started from there (`../trial/`, AMD's image
 | Flash read through this shell's flash controller | trial range equals the written image, AMD's range equals the earlier backup |
 | Kernel load (`xrt-smi program`, kernel built with the dev platform) | partial reconfiguration through HWICAP, gate freeze/release and clock set-up (300/500/400 MHz) succeed |
 | Kernel run with data (`trial/vadd_test.py`) | `VADD_PASS`: 65,536 elements; then 25 runs of 4,194,304 elements (16 MB per buffer, in HBM), 0 failed runs |
+| Second design: SHA-256 pipeline (`demo/sha256`, 29,076 LUTs, kernel clock 290 MHz after Vitis scaled it from 300) | `SHA256_PASS`: 3,145,728 digests, all equal to hashlib's |
 | `xrt-smi validate` | pcie-link and sc-version pass; the others are skipped or report "No xclbin specified" because no validate package exists for this platform |
 
 Three images went onto the card. The first (`build4`) took the host down: the mailbox

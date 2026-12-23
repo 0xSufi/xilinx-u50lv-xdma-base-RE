@@ -16,8 +16,28 @@ platform loads through XRT and returns correct data.
 > AMD's own platform is not possible without the routed checkpoint of their static
 > region, which only shipped inside the withdrawn package.
 
+## It runs: a custom design on the card
+
+A SHA-256 accelerator written for this platform, built with it, and run on the U50LV:
+3,145,728 messages hashed, every digest equal to the CPU's, one hash per clock cycle
+at 290 MHz. Full write-up with more pictures: [`demo/sha256/`](demo/sha256/README.md).
+
+![The kernel highlighted on the routed FPGA](demo/sha256/img/device_full.png)
+
+*Vivado's view of the routed chip. Yellow: the SHA-256 kernel. Teal: the rest of the
+dynamic region. Orange: the clean-room static shell.*
+
+![Pipeline registers coloured by stage](demo/sha256/img/stage_map.png)
+
+*The 143-stage hash pipeline at its real position on the chip, one dot per register.*
+
+![Part of the kernel's schematic](demo/sha256/img/schematic_pipeline_dark.png)
+
+*Part of the kernel's schematic as exported from Vivado (recoloured).*
+
 ## Contents
 
+0. [It runs: a custom design on the card](#it-runs-a-custom-design-on-the-card)
 1. [What you get](#what-you-get)
 2. [Status](#status)
 3. [Repository layout](#repository-layout)
@@ -68,6 +88,7 @@ Details and the exact checks are in [`shell/STATUS.md`](shell/STATUS.md). In sho
 | XRT 2.26 drivers `xclmgmt` and `xocl` come up, device "Ready" | yes |
 | Kernel built with the platform loads (partial reconfiguration) | yes |
 | Kernel returns correct data over DMA | yes (25 runs × 16 MB buffers, 0 failures) |
+| A second, larger design (SHA-256 pipeline, 29k LUTs, 290 MHz) | yes (3.1 million digests, all correct) |
 | Card boots this image at power-on | **not tried** — it is not the card's default image |
 | Large designs, long runs, both clocks under load | not tried |
 
@@ -161,8 +182,8 @@ relink the kernels.
 Examples:
 
 * `work/pftest/src/vadd.cpp` with `trial/vadd_test.py` — vector add, used for bring-up.
-* `demo/sha256/` — a pipelined SHA-256 accelerator with a host program that checks
-  every digest against `hashlib`.
+* [`demo/sha256/`](demo/sha256/README.md) — a pipelined SHA-256 accelerator with a host
+  program that checks every digest against `hashlib`; run on the card, with pictures.
 
 ## Rebuilding the platform
 
