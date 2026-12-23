@@ -51,7 +51,8 @@ dynamic region. Orange: the clean-room static shell.*
 11. [Limits](#limits)
 12. [Troubleshooting](#troubleshooting)
 13. [Lessons from bring-up](#lessons-from-bring-up)
-14. [License](#license)
+14. [Support the project](#support-the-project)
+15. [License](#license)
 
 ## What you get
 
@@ -345,6 +346,19 @@ Three images went onto the card.
 
 Neither problem showed in simulation, which read the registers but did not behave
 like the driver. Both now have a test (`shell/sim/tests.vh`).
+
+## Support the project
+
+This project is free, the work written for it is MIT-licensed, and nothing in it is held back for supporters. If you have found the work useful and would like to help it continue, a donation is welcome. There is no obligation.
+
+| Network | Address |
+| --- | --- |
+| Bitcoin | `bc1q6qyfdxsnlpn43sptg5llp9zx3a29rknsuz7t7e` |
+| Ethereum and all EVM chains | `0xE24dC8945346E7B5abbb47E3A398364E421800e4` |
+| Solana | `42jPGBgQWzWs4sArSAzVhsmL9zqZwWnTBRGEu3UWYXG2` |
+| Ripple (XRP) | `rJd5Q3rd4MkX376MuU2M7RNzzdsvnRoRT5` |
+| Tron | `TMaKZHEqDwAKFG2RKYqRKzJE1ykfd71sSR` |
+| Monero | `45NbVYdW2AwXv8zw8G9chNXztpjtXkoJSVZ1TwwoAVbvXxxeeWqXAZR62o5AbX26k5Sg58c4BxQc4BiZzBU7mB9a5FN4GUX` |
 
 ## License
 
