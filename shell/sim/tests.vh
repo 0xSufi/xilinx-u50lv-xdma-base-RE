@@ -47,6 +47,20 @@ else if(testname == "shell_test") begin
   SH_FN(1);
   SH_CFG_RD(12'h000, "id");
   SH_CFG_RD(12'h008, "class");
+  // regular capability list on the user function: MSI-X (ID 0x11) must be present with a
+  // 32-entry table in BAR 2 at 0x8000, or XRT's DMA driver refuses to start
+  SH_CFG_RD(12'h034, "cap ptr"); pffn = P_READ_DATA[7:0]; shmsix = 0;
+  for (pfk = 0; pfk < 12 && pffn != 0; pfk = pfk + 1) begin
+    SH_CFG_RD(pffn[11:0], "cap");
+    shnext = P_READ_DATA[15:8];
+    if (P_READ_DATA[7:0] == 8'h11) begin
+      if (P_READ_DATA[26:16] == 11'h01F) shmsix = shmsix + 1;
+      SH_CFG_RD(pffn[11:0] + 12'h4, "msix table"); if (P_READ_DATA == 32'h0000_8002) shmsix = shmsix + 1;
+      SH_CFG_RD(pffn[11:0] + 12'h8, "msix pba");   if (P_READ_DATA == 32'h0000_8FE2) shmsix = shmsix + 1;
+    end
+    pffn = shnext;
+  end
+  $display("[%t] MSIX CAP TEST: %0d of 3 checks ok", $realtime, shmsix);
   // walk the extended capability list the way the kernel does; the vendor-specific
   // capability (ID 0x000B) must be reachable from 0x100
   pffn = 12'h100;

@@ -1,5 +1,5 @@
 // Helper tasks for the shell tests; included at module scope of the vendor usrapp_tx.
-integer pfk, pffn, shdma_bad, shmb_bad;
+integer pfk, pffn, shdma_bad, shmb_bad, shmsix, shnext;
 task SH_FN; input [1:0] fn; begin EP_BUS_DEV_FNS = {EP_BUS_DEV_FNS_INIT[15:2], fn}; end endtask
 task SH_CFG_RD; input [11:0] a; input [8*20-1:0] label;
   begin

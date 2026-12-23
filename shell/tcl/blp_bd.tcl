@@ -101,6 +101,16 @@ cell xilinx.com:ip:pcie4c_uscale_plus:1.0 pcie [list \
   CONFIG.ext_pcie_cfg_space_enabled {true} \
   CONFIG.type1_membase_memlimit_enable {Disabled} CONFIG.type1_prefetchable_membase_memlimit {Disabled} \
 ]
+# MSI-X on the user function (PF1). XRT's DMA driver refuses to start without it. The
+# table (32 entries) and pending bits live inside the DMA core's register block: BAR 2,
+# offsets 0x8000 / 0x8FE0. Sizes go last: the other settings reset them.
+set_property -dict [list CONFIG.pf1_msix_enabled {true} CONFIG.MSI_X_OPTIONS {MSI-X_External}] [get_bd_cells pcie]
+set_property -dict [list CONFIG.pf0_msix_enabled {false} CONFIG.pf0_msi_enabled {false}] [get_bd_cells pcie]
+set_property -dict [list CONFIG.PF1_MSIX_CAP_TABLE_SIZE {01F} CONFIG.PF1_MSIX_CAP_TABLE_BIR {BAR_3:2} CONFIG.PF1_MSIX_CAP_TABLE_OFFSET {00008000} \
+  CONFIG.PF1_MSIX_CAP_PBA_BIR {BAR_3:2} CONFIG.PF1_MSIX_CAP_PBA_OFFSET {00008FE0}] [get_bd_cells pcie]
+foreach {k v} {pf1_msix_enabled true PF1_MSIX_CAP_TABLE_SIZE 01F PF1_MSIX_CAP_TABLE_BIR BAR_3:2 PF1_MSIX_CAP_TABLE_OFFSET 00008000 PF1_MSIX_CAP_PBA_OFFSET 00008FE0 pf0_msix_enabled false} {
+  if {[get_property CONFIG.$k [get_bd_cells pcie]] ne $v} { error "pcie CONFIG.$k is [get_property CONFIG.$k [get_bd_cells pcie]], wanted $v" }
+}
 net pcie_refclk_ibuf/IBUF_OUT pcie/sys_clk_gt
 net pcie_refclk_ibuf/IBUF_DS_ODIV2 pcie/sys_clk
 net io_perst_n_00 pcie/sys_reset
@@ -114,8 +124,12 @@ cell xilinx.com:ip:xdma:4.1 dma [list \
   CONFIG.tl_pf_enable_reg {2} CONFIG.pf_swap {true} \
   CONFIG.axilite_master_en {true} CONFIG.axilite_master_size {32} CONFIG.axilite_master_scale {Megabytes} \
   CONFIG.xdma_num_usr_irq {16} CONFIG.xdma_rnum_chnl {2} CONFIG.xdma_wnum_chnl {2} \
+  CONFIG.pf1_msix_enabled {true} \
 ]
-foreach i {m_axis_cq m_axis_rc s_axis_cc s_axis_rq pcie4_cfg_control pcie4_cfg_fc pcie4_cfg_interrupt pcie4_cfg_mesg_rcvd pcie4_cfg_mesg_tx pcie4_cfg_msi pcie4_cfg_status} {
+foreach {k v} {pf1_msix_cap_table_size 01F pf1_msix_cap_table_bir BAR_3:2 pf1_msix_cap_table_offset 00008000 pf1_msix_cap_pba_offset 00008FE0} {
+  if {[get_property CONFIG.$k [get_bd_cells dma]] ne $v} { error "dma CONFIG.$k is [get_property CONFIG.$k [get_bd_cells dma]], wanted $v" }
+}
+foreach i {m_axis_cq m_axis_rc s_axis_cc s_axis_rq pcie4_cfg_control pcie4_cfg_fc pcie4_cfg_interrupt pcie4_cfg_mesg_rcvd pcie4_cfg_mesg_tx pcie4_cfg_msi pcie4_cfg_msix_external pcie4_cfg_status} {
   inet pcie/$i dma/$i
 }
 inet dma/pcie_cfg_mgmt_sd pcie/pcie4_cfg_mgmt
