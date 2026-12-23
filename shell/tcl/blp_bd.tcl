@@ -180,7 +180,7 @@ net isolation/ulp_resetn_pcie blp_s_aresetn_pcie_00
 # ---------------------------------------------------------------- management peripherals
 cell xilinx.com:ip:axi_hwicap:3.0 hwicap {CONFIG.C_WRITE_FIFO_DEPTH {64} CONFIG.C_READ_FIFO_DEPTH {128} CONFIG.C_ICAP_EXTERNAL {0} CONFIG.C_INCLUDE_STARTUP {0}}
 cell xilinx.com:ip:axi_quad_spi:3.2 flash_programmer {CONFIG.C_SPI_MODE {2} CONFIG.C_SPI_MEMORY {2} CONFIG.C_FIFO_DEPTH {256} CONFIG.C_NUM_SS_BITS {1} CONFIG.C_SCK_RATIO {2} CONFIG.C_USE_STARTUP {1} CONFIG.C_USE_STARTUP_INT {1}}
-cell xilinx.com:ip:mailbox:2.1 mailbox {CONFIG.C_ASYNC_CLKS {1} CONFIG.C_IMPL_STYLE {0} CONFIG.C_MAILBOX_DEPTH {16}}
+cell xilinx.com:ip:mailbox:2.1 mailbox {CONFIG.C_ASYNC_CLKS {1} CONFIG.C_IMPL_STYLE {0} CONFIG.C_MAILBOX_DEPTH {64}}
 net $CLK_CTRL hwicap/s_axi_aclk hwicap/icap_clk flash_programmer/s_axi_aclk flash_programmer/ext_spi_clk mailbox/S0_AXI_ACLK
 net $RSTN_CTRL hwicap/s_axi_aresetn flash_programmer/s_axi_aresetn mailbox/S0_AXI_ARESETN
 net $CLK_PCIE mailbox/S1_AXI_ACLK

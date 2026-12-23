@@ -2,7 +2,7 @@
 // SHELL_LOGIC_UUID must equal LOGIC_UUID in ids.env (checked by scripts/check_ids.py).
 `ifndef SHELL_IDS_VH
 `define SHELL_IDS_VH
-`define SHELL_LOGIC_UUID   128'hc412c6c71eac42e2b016be7aa0baf896
+`define SHELL_LOGIC_UUID   128'haa1229d59437416cbf709525fac44902
 `define SHELL_BUILD_ID     32'h00000001
 // BAR0 offsets, management function
 `define MGMT_OFF_REGS      48'h0000_01F2_0000

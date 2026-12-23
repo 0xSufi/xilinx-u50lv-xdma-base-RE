@@ -73,6 +73,39 @@ else if(testname == "shell_test") begin
   TSK_TX_CLK_EAT(500);
   SH_RD(32'hC1F0_0010, "user mailbox status after send");
   SH_RD(32'hC1F0_0008, "user mailbox rx data");
+  // mailbox the way the XRT driver uses it: clear both FIFOs, thresholds (RIT 15, SIT 0),
+  // then one full 16-word packet in each direction. The driver asserts (kernel BUG) if the
+  // error register shows "full" after the 16th word, so the FIFO must really hold 16.
+  shmb_bad = 0;
+  SH_FN(0); SH_WR(32'h91F1_002C, 32'h3); SH_WR(32'h91F1_001C, 32'd15); SH_WR(32'h91F1_0018, 32'd0);
+  SH_RD(32'h91F1_0014, "mgmt mbox err (clears)");
+  SH_FN(1); SH_WR(32'hC1F0_002C, 32'h3); SH_WR(32'hC1F0_001C, 32'd15); SH_WR(32'hC1F0_0018, 32'd0);
+  SH_RD(32'hC1F0_0014, "user mbox err (clears)");
+  for (pfk = 0; pfk < 16; pfk = pfk + 1) SH_WR(32'hC1F0_0000, 32'hA5A5_0000 + pfk);
+  SH_RD(32'hC1F0_0014, "user mbox err after 16");
+  if (P_READ_DATA !== 32'h0) shmb_bad = shmb_bad + 1;
+  SH_FN(0); TSK_TX_CLK_EAT(500);
+  SH_RD(32'h91F1_0010, "mgmt mbox status, 16 in");
+  if (P_READ_DATA[3] !== 1'b1 || P_READ_DATA[0] !== 1'b0) shmb_bad = shmb_bad + 1;
+  for (pfk = 0; pfk < 16; pfk = pfk + 1) begin
+    SH_RD(32'h91F1_0008, "mgmt mbox rx");
+    if (P_READ_DATA !== 32'hA5A5_0000 + pfk) shmb_bad = shmb_bad + 1;
+  end
+  SH_RD(32'h91F1_0014, "mgmt mbox err after rx");
+  if (P_READ_DATA !== 32'h0) shmb_bad = shmb_bad + 1;
+  for (pfk = 0; pfk < 16; pfk = pfk + 1) SH_WR(32'h91F1_0000, 32'h5A5A_0000 + pfk);
+  SH_RD(32'h91F1_0014, "mgmt mbox err after 16");
+  if (P_READ_DATA !== 32'h0) shmb_bad = shmb_bad + 1;
+  SH_FN(1); TSK_TX_CLK_EAT(500);
+  SH_RD(32'hC1F0_0010, "user mbox status, 16 in");
+  if (P_READ_DATA[3] !== 1'b1 || P_READ_DATA[0] !== 1'b0) shmb_bad = shmb_bad + 1;
+  for (pfk = 0; pfk < 16; pfk = pfk + 1) begin
+    SH_RD(32'hC1F0_0008, "user mbox rx");
+    if (P_READ_DATA !== 32'h5A5A_0000 + pfk) shmb_bad = shmb_bad + 1;
+  end
+  SH_RD(32'hC1F0_0014, "user mbox err after rx");
+  if (P_READ_DATA !== 32'h0) shmb_bad = shmb_bad + 1;
+  $display("[%t] MBOX PACKET TEST: %0d problems", $realtime, shmb_bad);
   // ---------------- DMA loopback through the dynamic region's memory port ----------------
   // The vendor testbench's own transfer set-up: 128 bytes from host memory to AXI
   // address 0 (H2C), then the same 128 bytes back to host memory (C2H).
