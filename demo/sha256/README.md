@@ -87,14 +87,44 @@ A detail of it:
 
 How to read the chart:
 
-* *Pipeline rate* is what the logic can do: 290 million hashes a second.
+* *Pipeline rate* is what the logic can do: one hash per clock cycle.
 * *Kernel run only* is the measured time from starting the kernel to its completion,
-  including start-up and the memory interface: 174.8 million hashes a second on a
-  run of 3.1 million.
-* *End to end* adds copying 96 MB to the card and 96 MB back.
-* The CPU figure is Python's `hashlib` called once per message on one core. It is a
-  reference for correctness, not a tuned CPU implementation; optimised multi-core
-  code would be far faster than this bar.
+  including start-up and the memory interface.
+* *End to end* adds getting the messages to the card and the digests back: 32 bytes
+  in and 32 bytes out per hash, over a PCIe Gen3 x4 link.
+* The CPU bars are OpenSSL (which uses the SHA instructions of the processor) on the
+  host's EPYC 7532.
+
+### Overlapping the copies with the computation
+
+Run one batch at a time, the card waits on copies for most of the wall time.
+`sha256_stream.cpp` removes that wait: filling, copy in, kernel, copy out and checking
+are separate threads working on a ring of buffer pairs, so the link, the kernel and
+the host are busy at the same time. Measured on the card, 33,554,432 messages per run,
+every digest checked against OpenSSL, 0 wrong in every run:
+
+| Run | Hashes per second | Each way over PCIe |
+|---|---|---|
+| one batch at a time | 30.9 M | 1.0 GB/s |
+| 3 buffer pairs of 1 M messages | 74.3 M | 2.4 GB/s |
+| 7 pairs of 512 k, 2 threads per stage | 97.0 M | 3.1 GB/s |
+| 24 pairs of 256 k, 2 threads per stage | **101.1 M** | **3.2 GB/s** |
+
+These figures are from a relink that puts the input on memory banks HBM[0:3] and the
+output on HBM[4:7] (`../link_kernel.sh` with two `--connectivity.sp` options; kernel
+clock 275.6 MHz). With both buffers on one bank, as in the first build, the best run
+was 81.0 M hashes/s.
+
+### What this says
+
+* Overlapping gives 3.3 times the throughput of the simple loop. What remains is the
+  link: at 3.2 GB/s each way a Gen3 x4 connection is full, and the kernel is idle
+  more than half of the time.
+* For this workload the processor wins. With 32 threads the host hashes 275 M
+  messages a second (8.6 M per thread) without moving any data. An FPGA on a narrow
+  link cannot beat that when every input and output has to cross the link.
+* The card pays off when the data stays on it: inputs generated on the card and only
+  rare results sent back. The [collision search](../collider/) is that kind of design.
 
 ## The run
 
@@ -131,6 +161,15 @@ sudo python3 run_sha256.py 0000:21:00.1 <out dir>/sha256_batch.xclbin 0x300000
 It has been run with up to 3,145,728 messages (96 MB per buffer); one memory bank
 holds 256 MB.
 
+The overlapped host program:
+
+```
+g++ -O2 -std=c++17 sha256_stream.cpp -o sha256_stream \
+    -I/opt/xilinx/xrt/include -L/opt/xilinx/xrt/lib -lxrt_coreutil -lcrypto -pthread
+sudo env LD_LIBRARY_PATH=/opt/xilinx/xrt/lib ./sha256_stream 0000:21:00.1 sha256_batch.xclbin \
+    --total 0x2000000 --batch 0x40000 --slots 24 --writers 2 --readers 2 --fillers 2
+```
+
 ## Files
 
 | | |
@@ -138,6 +177,7 @@ holds 256 MB.
 | `sha256_batch.cpp` | the kernel |
 | `tb.cpp` | native testbench: messages on stdin, digests on stdout |
 | `run_sha256.py` | host program: loads the xclbin, runs it, checks every digest |
+| `sha256_stream.cpp` | host program with overlapped stages (C++, XRT native API) |
 | `img/` | the pictures above |
 
 ## How the pictures were made
